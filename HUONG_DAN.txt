@@ -1,0 +1,90 @@
+PRO SCRIM YUMEO - WEBSITE + TRANG ĐĂNG KÝ ẨN + ADMIN (CHẠY TRÊN VPS WINDOWS)
+
+CẤU TRÚC
+  server.js ......... Máy chủ website (Node.js 18+, KHÔNG cần npm install)
+  start.bat ......... Bấm đúp để chạy máy chủ (tự khởi động lại nếu bị tắt). Đổi cổng ở dòng "set PORT="
+  index.html ........ Website công khai: nền tím đen có lưới 3D wireframe + khối đa diện bay, chữ tiêu đề đứng (Anton) nhấn vàng,
+                      MÀN CHỜ trước mỗi trang, hiệu ứng hiện dần khi cuộn. Menu: nút "Tinh thần" (đỏ cờ VN) + nút vàng "Đăng Ký Ngay":
+                        #/            Trang chủ: khung kế tiếp (đếm ngược), số liệu hôm nay, khối Tinh thần, Lịch thi đấu
+                        #/lich        Lịch thi đấu: cột khung giờ + bảng ô Team (có ô slot trống, tab Bảng 1/2...)
+                        #/tham-gia    Trang ĐĂNG KÝ NGAY / THAM GIA (nút vàng trên menu): phần đầu có chữ tự gõ, dải chữ chéo,
+                                      box Zalo, các bước zig-zag, ảnh khoảnh khắc xoay 3D, live, liên hệ BTC, thanh 3 nút dưới đáy
+                        #/tinh-than   Tinh thần YUMEO
+  admin.html ........ Trang quản trị
+  assets/ ........... logo, favicon
+  data/ ............. (tự tạo khi chạy) db.json = toàn bộ dữ liệu; backups/ = bản sao lưu mỗi ngày (giữ 14 ngày)
+  BOT_INTEGRATION.md  Đồng bộ Team -> BOT tính điểm
+
+ĐỊA CHỈ KHI ĐÃ LÊN TÊN MIỀN (VD tên miền yumeo.hnhann.site)
+  https://yumeo.hnhann.site/                 Website công khai (KHÔNG có nút đăng ký)
+  https://yumeo.hnhann.site/dang-ky/<mã>     Trang ĐĂNG KÝ ẨN: gửi link này vào box Zalo, ai có link đều đăng ký được
+  https://yumeo.hnhann.site/admin            Trang quản trị
+  Link đăng ký đầy đủ lấy ở: Admin > Khung giờ & Link ĐK > "Sao chép link".
+  "Đổi link mới" nếu link bị lộ (link cũ báo không hợp lệ). "Đóng đăng ký" để tạm khoá.
+
+CÀI LÊN VPS (WINDOWS SERVER)
+ 1. Cài Node.js bản LTS (nodejs.org) nếu VPS chưa có. Kiểm tra: mở cmd gõ  node -v
+ 2. Giải nén thư mục PROSCRIMYUMEO vào VPS, VD C:\yumeo
+ 3. Bấm đúp start.bat. Cửa sổ hiện "PRO SCRIM YUMEO đang chạy" kèm link Admin và Link ĐK là được.
+    Thử trên VPS: http://localhost/  (hoặc http://localhost:3000/ nếu đặt PORT=3000)
+ 4. Đăng nhập /admin bằng tài khoản adminyumeo (mật khẩu như bản cũ) rồi ĐỔI MẬT KHẨU NGAY.
+ 5. Cho chạy khi VPS khởi động lại: Task Scheduler > Create Task > Trigger "At startup" >
+    Action: Start a program = C:\yumeo\start.bat, Start in = C:\yumeo, chọn "Run whether user is logged on or not".
+
+GẮN TÊN MIỀN (chọn 1 cách)
+ Cách A - Cổng 80 trên VPS đang trống (chưa có web nào khác chạy):
+   - start.bat để  set PORT=80
+   - Mở cổng 80 trên Windows Firewall (Inbound Rules > New Rule > Port > TCP 80 > Allow)
+   - Ở trang quản lý tên miền, thêm bản ghi A:  yumeo  ->  <IP VPS>
+   - Muốn có https (ổ khoá): để tên miền qua Cloudflare, bật đám mây cam (Proxied), SSL/TLS chọn "Flexible".
+ Cách B - VPS đã có web khác chiếm cổng 80 (VD web thuê bot):
+   - start.bat để  set PORT=3000
+   - Dùng Cloudflare Tunnel (cloudflared): Public hostname yumeo.<tên-miền>  ->  http://localhost:3000
+     (không cần mở cổng, tự có https). Hoặc cấu hình web server đang có (IIS/nginx) chuyển yumeo.<tên-miền> sang localhost:3000.
+
+CHUYỂN DỮ LIỆU CŨ (nếu đã dùng bản mở file trực tiếp)
+  Mở bản cũ > Admin > Cài đặt website > Dữ liệu & Sao lưu > "Sao lưu (tải JSON)".
+  Vào bản trên VPS > /admin > cùng chỗ đó > "Khôi phục từ JSON". (Chỉ Super Admin làm được.)
+
+KHUNG GIỜ & ĐĂNG KÝ (Admin > Khung giờ & Link ĐK)
+  - Thêm / sửa / xoá khung giờ, đặt số đội mỗi bảng và số bảng (VD 12 đội x 2 bảng = 24 đội).
+  - Khung trước 06:00 (VD 01:40, 03:30) tính là đêm của ngày đó. Mọi giờ tính theo GIỜ VIỆT NAM.
+  - Khách vào link: chọn khung còn slot (khung đã qua giờ / đủ đội tự khoá) > logo > tên Team > Code Name >
+    đội hình 4 người (nút + thêm tới 6, mỗi người Tên in-game + ID game).
+  - Máy chủ tự kiểm tra lại: link đúng, đang mở, khung chưa qua giờ, còn slot, Code Name và ID game không trùng
+    trong cùng khung cùng ngày, logo hợp lệ. Mỗi máy (IP) gửi tối đa 8 lần / 10 phút.
+  - Đăng ký xong Team lên bảng của khung đó trên website: CHỈ hiện số thứ tự, logo, tên Team và "Chờ duyệt"/"Đã duyệt".
+    Code Name và ID game chỉ Admin xem được (máy chủ không gửi ra ngoài).
+
+TRANG THAM GIA (Admin > Trang Tham gia)
+  Câu giới thiệu, các bước (mỗi dòng "Tiêu đề | mô tả"), Box Zalo (tên, nhãn, phí, link), Kênh live (YouTube/TikTok/Facebook),
+  Liên hệ BTC (tên, vai trò, SĐT, link Zalo), Ảnh khoảnh khắc (tải nhiều ảnh, tự thu nhỏ, có chú thích, tối đa 60 ảnh).
+  Mục nào để trống thì website tự ẩn. Chưa có box / live / liên hệ thì trang hiện "BTC đang cập nhật".
+  Ảnh khoảnh khắc còn được dùng làm nền cho phần đầu trang, thẻ box và các bước (nên tải ít nhất 3-4 ảnh trận đấu).
+
+QUẢN LÝ TEAM (Admin > Quản lý Team)
+  Lọc theo ngày / khung giờ, cột "Thành viên" bấm "Xem", "Duyệt" / "Từ chối" (Team bị từ chối biến khỏi bảng trên web),
+  "Sửa" đổi được khung, ngày, logo, tên, đội hình (mỗi dòng "Tên in-game | ID game"). Đã duyệt thì đồng bộ sang BOT.
+
+SỬA CHỮ TRÊN WEBSITE (index.html, tìm "const CFG=")
+  tag   : dòng nhỏ dưới tên (mặc định "Scrim Free Fire")      intro : câu giới thiệu đầu trang
+  links : link Zalo, TikTok, Facebook, YouTube. Có link thì hiện icon ở cuối trang, để trống thì icon đó ẩn.
+  y     : nội dung TINH THẦN YUMEO: kicker, title, lead, values (mỗi dòng [icon, tên, câu ngắn, đoạn đầy đủ]),
+          letter (lời gửi các Team), sign (ký tên). Trang chủ hiện 3 giá trị đầu, trang #/tinh-than hiện hết.
+  Mọi con số trên trang (khung kế tiếp, số Team, slot còn trống, Team vừa lên bảng) đều lấy từ dữ liệu thật, tự cập nhật 30 giây/lần.
+
+MỞ FILE TRỰC TIẾP (không qua server.js)
+  Vẫn xem / thử được, nhưng dữ liệu chỉ lưu trong trình duyệt của máy đó. Muốn khách đăng ký thật phải chạy server.js.
+
+BẢO MẬT
+  - Đăng nhập Admin kiểm tra ở máy chủ, phiên đăng nhập 7 ngày (cookie HttpOnly), sai 10 lần / 10 phút sẽ bị chặn tạm.
+  - Tài khoản quyền "viewer" chỉ xem. Chỉ Super Admin quản lý tài khoản, khôi phục / xoá dữ liệu.
+  - Sao lưu thư mục data/ định kỳ (hoặc dùng nút Sao lưu trong Admin).
+
+
+BẢN CẬP NHẬT PASTEL (video highlight, nhạc nền, nút bo tròn)
+  - Giao diện màu nhạt, mọi nút bo tròn, nền có khối lập phương 3D xoay.
+  - Admin > Video Highlight: thêm link YouTube / Drive / TikTok / Facebook / file mp4. Mỗi ngày (06:00 giờ VN) trang Đăng ký tự đổi sang
+    video kế tiếp; chỉ có 1 video thì dùng mãi video đó. Khi hết khung giờ trong ngày, ô ở trang chủ hiện video nhỏ (hoặc khối lập phương nếu chưa có video).
+  - Admin > Nhạc nền: bật/tắt trình phát ở góc trái dưới, thêm bài mp3 (đặt file vào assets/music). Chưa có bài thì dùng nhạc chill có sẵn.
+  - Trang Admin có màn đăng nhập tối kiểu "ADMIN LOGIN".
