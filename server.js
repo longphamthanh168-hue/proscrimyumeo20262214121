@@ -13,6 +13,7 @@ const COLS = ['teams', 'packages', 'rentals', 'admins', 'logs', 'settings', 'syn
 const ADMIN0 = 'a6fd551abda7af762ab622470c80cb593c0b2bcbe6635d84643079f40c983db3'; // mật khẩu ban đầu (giống bản cũ) — đổi ngay sau khi đăng nhập
 const SLOT0 = ['10:00', '13:00', '15:00', '18:00', '20:00', '22:00', '23:50', '01:40', '03:30'];
 const MIN_P = 4, MAX_P = 6;
+const UPL = new Map();
 
 /* ---------- Lưu trữ ---------- */
 fs.mkdirSync(BK, { recursive: true });
@@ -154,6 +155,26 @@ const server = http.createServer(async (req, res) => {
         let fn = nm, k = 1; while (fs.existsSync(path.join(dir, fn))) fn = nm.replace(/(\.[a-z0-9]+)$/, '-' + (++k) + '$1');
         fs.writeFileSync(path.join(dir, fn), buf);
         return json(res, 200, { path: 'assets/music/' + fn, size: buf.length });
+      }
+      if (parts[0] === 'upload-music-part' && m === 'POST') {
+        // Tải lên theo từng phần nhỏ (<1MB/phần), ghi thẳng ra đĩa: nhạc dài bao nhiêu cũng được, không bị nginx/Cloudflare chặn
+        if (me.role === 'viewer') return err(res, 403, 'Tài khoản chỉ có quyền xem');
+        const o = await body(req, 2e6), id = String(o.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 24), i = +o.i, n = +o.n;
+        if (!id || !(n >= 1 && n <= 20000) || !(i >= 0 && i < n)) return err(res, 400, 'Dữ liệu tải lên không hợp lệ');
+        const dir = path.join(ROOT, 'assets', 'music'); fs.mkdirSync(dir, { recursive: true });
+        const now = Date.now(); for (const [k, v] of UPL) if (now - v.t > 30 * 60e3) { UPL.delete(k); fs.unlink(v.tmp, () => {}); }
+        let u = UPL.get(id);
+        if (!u) { if (i !== 0) return err(res, 400, 'Thiếu phần đầu của file'); u = { t: now, tmp: path.join(dir, '.upload-' + id + '.part'), next: 0, size: 0 }; fs.writeFileSync(u.tmp, ''); UPL.set(id, u); }
+        if (i !== u.next) { UPL.delete(id); fs.unlink(u.tmp, () => {}); return err(res, 400, 'Phần file không đúng thứ tự, hãy tải lại'); }
+        const ch = Buffer.from(String(o.data || ''), 'base64'); fs.appendFileSync(u.tmp, ch); u.next++; u.size += ch.length; u.t = now;
+        if (i < n - 1) return json(res, 200, { ok: true, part: i });
+        UPL.delete(id);
+        let nm = String(o.name || 'bai-hat.mp3').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
+        if (!/\.(mp3|m4a|ogg|wav)$/.test(nm)) { fs.unlink(u.tmp, () => {}); return err(res, 400, 'Chỉ nhận file .mp3, .m4a, .ogg, .wav'); }
+        if (u.size < 1000) { fs.unlink(u.tmp, () => {}); return err(res, 400, 'File rỗng hoặc lỗi'); }
+        let fn = nm, k = 1; while (fs.existsSync(path.join(dir, fn))) fn = nm.replace(/(\.[a-z0-9]+)$/, '-' + (++k) + '$1');
+        fs.renameSync(u.tmp, path.join(dir, fn));
+        return json(res, 200, { path: 'assets/music/' + fn, size: u.size });
       }
       if (parts[0] === 'resolve' && m === 'GET') {
         // Giải link rút gọn TikTok (vm./vt./tiktok.com/t/) thành link đầy đủ có ID video

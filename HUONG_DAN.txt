@@ -1,5 +1,13 @@
 PRO SCRIM YUMEO - WEBSITE + TRANG ĐĂNG KÝ ẨN + ADMIN (CHẠY TRÊN VPS WINDOWS)
 
+BẢN TỐI ƯU ĐIỆN THOẠI (iPhone + Android đời thấp)
+  - Tự phát hiện thiết bị yếu / prefers-reduced-motion: tắt canvas lưới 3D, khối lập phương bay, giảm số ngôi sao, giảm mật độ animation.
+  - Media query mobile: tắt viền xoay conic-gradient, giảm animation nặng.
+  - Giảm số weight font Google tải về.
+  - Trên máy mạnh vẫn giữ đầy đủ hiệu ứng pastel đẹp.
+  - Nên test trên Chrome DevTools (throttling CPU 4x / 6x) và thiết bị thật đời thấp.
+
+
 CẤU TRÚC
   server.js ......... Máy chủ website (Node.js 18+, KHÔNG cần npm install)
   start.bat ......... Bấm đúp để chạy máy chủ (tự khởi động lại nếu bị tắt). Đổi cổng ở dòng "set PORT="
@@ -88,3 +96,17 @@ BẢN CẬP NHẬT PASTEL (video highlight, nhạc nền, nút bo tròn)
     video kế tiếp; chỉ có 1 video thì dùng mãi video đó. Khi hết khung giờ trong ngày, ô ở trang chủ hiện video nhỏ (hoặc khối lập phương nếu chưa có video).
   - Admin > Nhạc nền: bật/tắt trình phát ở góc trái dưới, thêm bài mp3 (đặt file vào assets/music). Chưa có bài thì dùng nhạc chill có sẵn.
   - Trang Admin có màn đăng nhập tối kiểu "ADMIN LOGIN".
+
+
+THÊM NHẠC NỀN (MỚI)
+  Cách 1 - Người xem / chính bạn tự nghe (nhanh nhất):
+    Bấm nút "＋" ở trình phát góc trái dưới website > "Thêm file nhạc từ máy" (chọn 1 hoặc nhiều file mp3/m4a/wav)
+    hoặc dán link mp3 / YouTube / TikTok rồi bấm "Thêm". Nhạc này chỉ lưu trên trình duyệt của người thêm.
+  Cách 2 - Nhạc chung cho cả website (ai vào cũng nghe):
+    Admin > Nhạc nền > "Tải file mp3 lên" (tối đa ~11 MB/file), hoặc "+ Thêm bài" rồi dán link.
+    Hoặc chép file vào assets/music/ rồi nhập đường dẫn assets/music/ten-bai.mp3
+
+HIGHLIGHT (MỚI)
+  Video highlight phát thẳng trên web (không cần bấm sang YouTube), hết video tự chuyển sang video kế tiếp, hết danh sách thì quay lại video đầu.
+  Thêm video: Admin > Highlight > dán link YouTube (hoặc file .mp4 trong assets/). Thêm nhiều video để có nhiều highlight xoay vòng.
+  Lưu ý: YouTube chỉ phát được khi web chạy qua http/https (start.bat -> http://localhost hoặc hosting). Mở index.html trực tiếp từ file/zip thì YouTube bị trình duyệt chặn.
